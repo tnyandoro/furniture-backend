@@ -1,21 +1,13 @@
-class Order < ApplicationRecord
-    belongs_to :user
-    has_many :line_items, dependent: :destroy
+class User < ApplicationRecord
+    has_secure_password
+    has_one :cart, dependent: :destroy
+    has_many :orders, dependent: :destroy
+    validates :name, presence: true
+    validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   
-    validates :status, presence: true, inclusion: { in: %w[pending processing shipped cancelled] }
-    validates :total, presence: true, numericality: { greater_than: 0 }
-  
-    # Efficient total calculation (single query, no N+1)
-    def calculate_total
-      line_items.joins(:product).sum('products.price * line_items.quantity')
-    end
-  
-    # Set initial total on create (e.g., from cart during checkout)
-    before_validation :set_total, on: :create
-  
-    private
-  
-    def set_total
-      self.total = calculate_total
+    # JWT token generation
+    def generate_jwt
+      payload = { user_id: id, exp: 24.hours.from_now.to_i }
+      JWT.encode(payload, Rails.application.secret_key_base)
     end
   end

@@ -38,3 +38,4 @@ class CartsController < ApplicationController
   def cart_params
     params.require(:cart).permit()  # No params needed yet
   end
+end

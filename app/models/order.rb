@@ -3,7 +3,8 @@ class Order < ApplicationRecord
   has_many :line_items, dependent: :destroy
 
   validates :status, presence: true, inclusion: { in: %w[pending processing shipped cancelled] }
-  validates :total, presence: true, numericality: { greater_than: 0 }
+  validates :total, presence: true, numericality: { greater_than: 0 }, on: :update  # Allow nil on create
+  
 
   # Efficient total calculation (single query, no N+1)
   def calculate_total

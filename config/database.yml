@@ -78,21 +78,27 @@ test:
 # Read https://guides.rubyonrails.org/configuring.html#configuring-a-database
 # for a full overview on how database connection configuration can be specified.
 #
+# production:
+#   primary: &primary_production
+#     <<: *default
+#     database: furniture_store_production
+#     username: furniture_store
+#     password: <%= ENV["FURNITURE_STORE_DATABASE_PASSWORD"] %>
+#   cache:
+#     <<: *primary_production
+#     database: furniture_store_production_cache
+#     migrations_paths: db/cache_migrate
+#   queue:
+#     <<: *primary_production
+#     database: furniture_store_production_queue
+#     migrations_paths: db/queue_migrate
+#   cable:
+#     <<: *primary_production
+#     database: furniture_store_production_cable
+#     migrations_paths: db/cable_migrate
 production:
-  primary: &primary_production
-    <<: *default
-    database: furniture_store_production
-    username: furniture_store
-    password: <%= ENV["FURNITURE_STORE_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: furniture_store_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: furniture_store_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: furniture_store_production_cable
-    migrations_paths: db/cable_migrate
+  <<: *default
+  database: <%= ENV['DATABASE_URL'] %>
+  username: <%= ENV['DATABASE_URL'] [ / /, 1 ] %>
+  password: <%= ENV['DATABASE_URL'] [ / /, 3 ] %>
+  host: <%= ENV['DATABASE_URL'] [ / /, 5 ] %>

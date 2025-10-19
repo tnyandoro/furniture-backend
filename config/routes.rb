@@ -1,19 +1,24 @@
 Rails.application.routes.draw do
-  resources :products  # Already there—index/show/create/etc. for furniture listings
+  # API namespace for versioning
+  namespace :api do
+    namespace :v1 do
+      resources :products  # GET /api/v1/products, etc.
 
-  # Auth: Signup + profile (add login later)
-  resources :users, only: [:create, :show]
+      # Auth: Signup + profile
+      resources :users, only: [:create, :show]
 
-  # Shopping flow: Carts with nested LineItems
-  resources :carts do
-    resources :line_items, only: [:create, :update, :destroy], shallow: true
+      # Shopping flow: Carts with nested LineItems
+      resources :carts do
+        resources :line_items, only: [:create, :update, :destroy], shallow: true
+      end
+
+      # Orders: User's history + checkout (nested LineItems for post-checkout edits)
+      resources :orders, only: [:index, :create] do
+        resources :line_items, only: [:update, :destroy], shallow: true
+      end
+    end
   end
 
-  # Orders: User's history + checkout (nested LineItems for post-checkout edits)
-  resources :orders, only: [:index, :create] do
-    resources :line_items, only: [:update, :destroy], shallow: true
-  end
-
-  # Health check
+  # Health check (outside API)
   get "up" => "rails/health#show"
 end

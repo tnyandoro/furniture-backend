@@ -1,15 +1,31 @@
 Rails.application.routes.draw do
-  resources :products
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  # Root route: Health message at /
+  root "api/v1/health#show"  # Renders JSON status message
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
+  # API namespace for versioning
+  namespace :api do
+    namespace :v1 do
+      resources :products
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+      # Auth: Signup + login + profile
+      resources :users, only: [:create, :show]
+      post 'sessions', to: 'sessions#create'  # Add login endpoint: POST /api/v1/sessions
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+      # Shopping flow: Carts with nested LineItems
+      resources :carts do
+        resources :line_items, only: [:create, :update, :destroy], shallow: true
+      end
+
+      # Orders: User's history + checkout (nested LineItems for post-checkout edits)
+      resources :orders, only: [:index, :create] do
+        resources :line_items, only: [:update, :destroy], shallow: true
+      end
+
+      # Health check inside API
+      resources :health, only: [:show]
+    end
+  end
+
+  # Legacy health check
+  get "up" => "rails/health#show"
 end
